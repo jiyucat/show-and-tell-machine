@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보여주고 말하는 기계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-academic: a student's research plate, calm and exact
+   IDEA a phonetics lab plate: each course becomes one numbered figure with a working instrument
+   PICTURE three live instruments: vowel chart + tongue profile, writing feedback A/B/C, robot face
+   COLOUR white ground, ink #10131a, prussian #0b4f8a = machine/target, carmine #c1121f = learner/person
+   TYPE Literata + Noto Serif KR display, Noto Sans KR text
+   LAYOUT header with thesis and a 3-row route map; each band = story column + instrument; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5b6170,#9aa1b2);--rule:light-dark(#dfe2e8,#2a2f3a);--soft:light-dark(#f4f6f9,#171b22);--mac:light-dark(#0b4f8a,#6fa8e6);--per:light-dark(#c1121f,#ff6b74);--macs:light-dark(#e6eef7,#14263a);--pers:light-dark(#fbe9ea,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,"Noto Serif KR",serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+a{color:var(--mac)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.rule{border-top:1px solid var(--rule)}
+.lede{font-size:clamp(17px,1.9vw,20px);max-width:44em;margin:18px 0 0}
+.by{color:var(--mute);margin-top:10px}
+nav.jump{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav.jump .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav.jump a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-size:15px}
+nav.jump a:hover,nav.jump a:focus-visible{background:var(--soft)}
+.route{display:grid;grid-template-columns:minmax(0,1.1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px 0;margin-top:30px;align-items:stretch}
+.route .hd{font-size:13px;color:var(--mute);padding:0 12px 4px}
+.route .c{padding:12px 14px;border-radius:10px;font-size:15px;line-height:1.45}
+.route .c b{display:block;font-size:16px}
+.route .k{background:var(--soft)}
+.route .m{background:var(--macs);color:var(--ink)}
+.route .p{background:var(--pers);color:var(--ink)}
+.route .ar{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:20px}
+.route a.c{text-decoration:none;color:inherit}
+.route a.c:hover{outline:2px solid var(--mac)}
+.mod{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:22px}
+.story{font-size:15.5px}
+.story dt{font-weight:700;margin-top:14px;color:var(--mac)}
+.story dt.q{color:var(--per)}
+.story dd{margin:4px 0 0}
+.tag{display:inline-block;font-size:14px;color:var(--mute);margin-top:8px}
+.tool{border:1px solid var(--rule);border-radius:14px;padding:clamp(14px,2vw,22px);background:var(--bg)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+select,input[type=text],textarea{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:8px;padding:9px 10px;min-height:44px}
+textarea{width:100%;resize:vertical;min-height:64px}
+button,.btn{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:9px 14px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri,.btn.pri{background:var(--mac);border-color:var(--mac);color:light-dark(#fff,#0f1217)}
+button:hover,.btn:hover{border-color:var(--mac)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid color-mix(in srgb,var(--mac) 55%,transparent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:56px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.status{font-size:14px;color:var(--mute);min-height:1.4em;margin:10px 0 0}
+.status.err{color:var(--per)}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.panel{border:1px solid var(--rule);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.panel h3{font-size:15px;font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.panel .sub{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.panel.off{display:none}
+.big{font:700 clamp(44px,6vw,64px)/1 Literata,serif;color:var(--ink)}
+.meter{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pers),var(--macs));margin:14px 0 6px}
+.meter i{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:220px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Noto Sans","Noto Sans KR",sans-serif;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.coach{font-size:15px;margin-top:8px}
+.coach li{margin-bottom:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:currentColor}
+.lg-m{color:var(--mac)}.lg-p{color:var(--per)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+pre{background:var(--soft);padding:12px;border-radius:8px;font-size:13.5px;overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.machine{background:var(--macs);border-radius:12px;padding:12px}
+.learner{background:var(--pers);border-radius:12px;padding:12px}
+.two h3{font-size:15px;font-family:"Noto Sans KR",sans-serif;font-weight:700;margin-bottom:6px}
+code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:5px 10px;font-size:14px;border-radius:18px}
+.sent{font-size:19px;line-height:1.9;margin:4px 0 10px}
+.sent mark{background:transparent;color:var(--per);font-weight:700;border-bottom:2px solid var(--per)}
+.fix{font-size:19px;color:var(--mac);font-weight:500}
+.card{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
+.card b{color:var(--per)}
+.card small{display:block;color:var(--mute);font-size:13.5px;margin-top:4px}
+.robot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.stage{background:var(--soft);border-radius:12px;padding:12px}
+.stage svg{width:100%;height:auto;display:block}
+.bubble{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:17px;margin-top:10px;min-height:3.2em}
+.user{font-size:14px;color:var(--mute)}
+.opts{display:grid;gap:12px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:13px;color:var(--mute);margin-bottom:4px;padding:0}
+.radio{display:flex;flex-wrap:wrap;gap:6px}
+.radio label{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:40px;font-size:14.5px;cursor:pointer}
+.radio input{accent-color:var(--mac)}
+.radio label:has(input:checked){border-color:var(--mac);background:var(--macs)}
+.rate{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:12px}
+.rate .seg button{min-width:44px}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--mac)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--mute);margin-top:10px}
+footer{font-size:14px;color:var(--mute)}
+footer li{margin-bottom:4px}
+.wpanels{grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr)}
+.big .of{font-size:.4em;color:var(--mute)}
+.essay{font-size:16px;line-height:1.8}
+.essay mark{background:transparent;color:var(--per);font-weight:700;border-bottom:2px solid var(--per)}
+.unsure{color:var(--mute);border-bottom:2px dotted var(--mute)}
+.elist{padding-left:1.3em;margin:6px 0 0;font-size:14.5px}
+.elist li{margin-bottom:4px}
+.elist small{display:block;color:var(--mute)}
+.from{text-decoration:line-through;color:var(--mute)}
+.to{color:var(--mac);font-weight:600}
+.lead{font-weight:700;margin:2px 0 4px}
+.pill{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:10px;background:var(--pers);color:var(--per);font-weight:600}
+#wpC .card,#wpB .card{border:1px solid var(--rule)}
+.card.warn{background:var(--soft)}
+.card.warn b{color:var(--ink)}
+@media(max-width:1000px){.wpanels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.wpanels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panels .panel:first-child{grid-column:1/-1}}
+@media(max-width:860px){.mod{grid-template-columns:minmax(0,1fr)}.robot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.route{grid-template-columns:minmax(0,1fr)}.route .ar{display:none}.route .hd{display:none}.route .row-start{margin-top:10px}.panels,.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>보여주고 말하는 기계</h1>
+  <p class="by">김지유 (Iris Kim) · 영어학·컴퓨터공학 이중전공 · 대학원 진학을 위한 관심사 프로토타입</p>
+  <p class="lede">저는 <b>기계가 언어와 몸에 대해 내린 판단을, 사람이 바로 이해하고 따라 할 수 있는 형태로 보여주고 말하는 방법</b>에 관심이 있습니다. 세 수업에서 생긴 질문을 각각 작은 도구로 만들어 보았습니다. 모두 이 페이지에서 직접 써 볼 수 있습니다.</p>
+  <div class="route" role="list" aria-label="수업에서 프로토타입까지">
+   <div class="hd">수업에서 배운 것</div><div></div><div class="hd">기계가 아는 것</div><div></div><div class="hd">사람에게 보여줄 것</div>
+   <div class="c k row-start"><b>영어 데이터 분석</b>음성 데이터를 숫자로</div><div class="ar">→</div>
+   <div class="c m"><b>F1·F2 = 420, 2100 Hz</b>모음의 음향 측정값</div><div class="ar">→</div>
+   <a class="c p" href="#vowel"><b>모음 코치</b>“혀를 조금 더 아래로”</a>
+   <div class="c k row-start"><b>컴퓨터와 영어학 · 영어학개론</b>컴퓨터의 언어 처리와 학습자 오류</div><div class="ar">→</div>
+   <div class="c m"><b>2.5 / 5 · 오류 4개</b>자동 채점 결과</div><div class="ar">→</div>
+   <a class="c p" href="#writing"><b>작문 피드백 설계실</b>“무엇부터 고칠까, 기계는 얼마나 확신할까”</a>
+   <div class="c k row-start"><b>영어와 영미문화</b>공손성과 비언어</div><div class="ar">→</div>
+   <div class="c m"><b>전략 × 담화표지 × 시선</b>말하는 방식의 선택지</div><div class="ar">→</div>
+   <a class="c p" href="#robot"><b>로봇 말투 실험실</b>“어떻게 거절해야 믿음이 갈까”</a>
+  </div>
+ </div>
+</header>
+<nav class="jump" aria-label="섹션"><div class="wrap"><a href="#vowel">모음 코치</a><a href="#writing">작문 피드백</a><a href="#robot">로봇 말투 실험실</a><a href="#next">다음 단계</a></div></nav>
+
+<section class="band rule" id="vowel">
+ <div class="wrap">
+  <h2>모음 코치: 같은 측정값, 세 가지 보여주기</h2>
+  <div class="mod">
+   <dl class="story">
+    <span class="tag">영어 데이터 분석 (R 실습)</span>
+    <dt>수업에서</dt><dd>R로 음성·텍스트 데이터를 기술통계, t-검정, 분산분석으로 다뤘습니다. 소리가 F1·F2 같은 숫자가 되는 순간이 가장 인상 깊었습니다.</dd>
+    <dt class="q">생긴 질문</dt><dd>그 숫자는 연구자에게는 의미가 있지만 학습자에게는 그렇지 않습니다. <b>같은 측정값을 어떻게 보여줘야 학습자가 혀를 움직일 수 있을까요?</b></dd>
+    <dt>만든 것</dt><dd>녹음에서 F1·F2를 추출(LPC)해 점수, 모음 차트, 혀 위치 그림+안내 문구로 동시에 보여줍니다. 시도 기록은 CSV로 남겨, 피드백 방식에 따른 차이를 R의 분산분석으로 비교할 수 있게 했습니다.</dd>
+   </dl>
+   <div class="tool" aria-label="모음 코치 도구">
+    <div class="ctrl">
+     <label for="pair">단어 쌍<select id="pair"></select></label>
+     <label>목표 단어<span class="seg" id="tgtSeg"></span></label>
+     <label for="voice">목소리<select id="voice"><option value="high">높은 목소리 (여성 평균)</option><option value="low">낮은 목소리 (남성 평균)</option></select></label>
+     <label for="view">피드백 보기<select id="view"><option value="all">세 가지 비교</option><option value="A">A 점수만</option><option value="B">B 모음 차트만</option><option value="C">C 혀 위치 + 문구만</option></select></label>
+    </div>
+    <div class="ctrl" style="margin-top:12px">
+     <label class="btn pri file" for="audio">녹음 파일 올리기<input type="file" id="audio" accept="audio/*,.wav,.m4a,.mp3"></label>
+     <button id="demoL" type="button">시연: 학습자 예시</button>
+     <button id="demoT" type="button">시연: 목표 발음</button>
+     <button id="play" type="button">마지막 시연음 듣기</button>
+     <label for="pid">참여자<input type="text" id="pid" value="P01" size="5"></label>
+    </div>
+    <p class="status" id="vstat" role="status"></p>
+    <div class="panels">
+     <div class="panel" id="pA"><h3>A · 점수</h3><p class="sub">기계 판단을 그대로 전달</p><div class="big" id="score">–</div><div class="meter"><i id="mk" style="left:50%"></i></div><div class="ends"><span id="endP">bed</span><span id="endT">bad</span></div><p class="coach" id="verdict"></p></div>
+     <div class="panel" id="pB"><h3>B · 모음 차트</h3><p class="sub">음성학자의 지도 (F2 × F1)</p><div class="fig" id="chart"><svg id="chartSvg" role="img" aria-label="모음 차트"></svg></div><div class="legend"><span class="lg-m">목표</span><span class="lg-p">내 발음</span></div></div>
+     <div class="panel" id="pC"><h3>C · 혀 위치 + 안내 문구</h3><p class="sub">학습자가 움직일 수 있는 말로</p><svg id="tongue" viewBox="0 0 300 214" role="img" aria-label="혀 위치 그림" style="width:100%;height:auto"></svg><div class="legend"><span class="lg-m">목표 (점선)</span><span class="lg-p">내 발음</span></div><ul class="coach" id="coach"></ul></div>
+    </div>
+    <details><summary>시도 기록 (<span id="nlog">0</span>회) · R로 분석하기</summary>
+     <div class="scroll"><table><thead><tr><th>#</th><th>참여자</th><th>보기</th><th>출처</th><th>목표</th><th class="n">F1</th><th class="n">F2</th><th class="n">점수</th><th>들리는 모음</th></tr></thead><tbody id="vlog"></tbody></table></div>
+     <p><button id="copyV" type="button">CSV 복사</button> <span class="note" id="copyVs"></span></p>
+<pre><code># 피드백 방식(condition)에 따라 점수가 다른가? (참여자 내 반복측정)
+d &lt;- read.csv("vowel_log.csv")
+d$condition &lt;- factor(d$condition); d$participant &lt;- factor(d$participant)
+aggregate(score ~ condition, d, mean)
+summary(aov(score ~ condition + Error(participant/condition), data = d))
+pairwise.t.test(d$score, d$condition, paired = TRUE, p.adjust.method = "bonferroni")</code></pre>
+    </details>
+    <p class="note">참고 평균값은 Hillenbrand et al. (1995)의 미국 영어 화자 평균(근삿값)입니다. 화자마다 성도 길이가 달라 실제 연구에서는 화자 정규화가 필요합니다. 미리보기 화면에서는 마이크를 쓸 수 없어, 휴대폰 음성 메모로 단어를 길게(예: “baaad”) 녹음해 올리는 방식입니다. 시연음은 포먼트 합성으로 만든 소리입니다.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band rule" id="writing">
+ <div class="wrap">
+  <h2>작문 피드백 설계실: 무엇부터 고칠까, 기계는 얼마나 확신할까</h2>
+  <div class="mod">
+   <dl class="story">
+    <span class="tag">컴퓨터와 영어학 · 영어학개론</span>
+    <dt>수업에서</dt><dd>컴퓨터가 문장을 처리하는 방식과, 제2언어 학습자가 어떤 오류를 왜 만드는지를 배웠습니다. 영작문 자동 채점이 이미 교육 현장에서 쓰이고 있다는 것도 이때 알게 되었습니다.</dd>
+    <dt class="q">생긴 질문</dt><dd>자동 채점기는 점수와 오류 목록을 돌려줍니다. 그런데 <b>오류 다섯 개를 한꺼번에 받은 학습자는 무엇부터 고쳐야 할까요? 그리고 기계가 확신하지 못할 때는 뭐라고 말해야 할까요?</b></dd>
+    <dt>만든 것</dt><dd>짧은 글을 문장별로 채점하는 작은 규칙 기반 채점기를 만들고, 같은 결과를 A 점수만, B 모든 오류, C 중요한 오류부터 + 기계의 확신도로 나눠 보여줍니다. 의미 전달에 영향이 큰 오류(be동사 누락, 시제)에 더 큰 가중치를 두고, 분석하지 못한 문장은 점수에서 빼고 “사람 확인 필요”로 표시합니다.</dd>
+    <dt>비교하려는 것</dt><dd>고쳐 쓸 때마다 점수와 남은 오류 수가 기록됩니다. 어떤 보기 방식에서 학습자가 글을 더 많이, 더 정확히 고치는지 비교할 수 있습니다.</dd>
+   </dl>
+   <div class="tool" aria-label="작문 피드백 설계실 도구">
+    <label for="wIn" style="font-size:13px;color:var(--mute)">과제: What did you do last weekend? (영어로 3–5문장)</label>
+    <textarea id="wIn" rows="5"></textarea>
+    <div class="ctrl" style="margin-top:10px">
+     <button class="pri" id="wGo" type="button">채점하고 기록하기</button>
+     <button id="wDemo" type="button">시연: 학습자 글</button>
+     <label for="wview">피드백 보기<select id="wview"><option value="all">세 가지 비교</option><option value="A">A 점수만</option><option value="B">B 모든 오류</option><option value="C">C 중요한 것부터 + 확신도</option></select></label>
+     <label for="wpid">참여자<input type="text" id="wpid" value="P01" size="5"></label>
+    </div>
+    <p class="status" id="wstat" role="status"></p>
+    <div class="panels wpanels">
+     <div class="panel" id="wpA"><h3>A · 점수</h3><p class="sub">기계 판단을 그대로 전달</p><div class="big"><span id="wScore">–</span><span class="of"> / 5</span></div><p class="coach" id="wA"></p></div>
+     <div class="panel" id="wpB"><h3>B · 모든 오류</h3><p class="sub">기계가 찾은 것을 전부, 찾은 순서대로</p><div id="wB"></div></div>
+     <div class="panel" id="wpC"><h3>C · 중요한 것부터 + 확신도</h3><p class="sub" id="wConf">학습자가 다음에 할 일 하나</p><div id="wC"></div></div>
+    </div>
+    <details><summary>고쳐 쓰기 기록 (<span id="nwlog">0</span>회) · R로 분석하기</summary>
+     <div class="scroll"><table><thead><tr><th>#</th><th>참여자</th><th>보기</th><th class="n">시도</th><th class="n">점수</th><th class="n">오류</th><th class="n">확인 필요</th></tr></thead><tbody id="wlog"></tbody></table></div>
+     <p><button id="copyW" type="button">CSV 복사</button> <span class="note" id="copyWs"></span></p>
+<pre><code># 보기 방식(condition)에 따라 고쳐 쓰기 후 점수가 더 오르는가?
+d &lt;- read.csv("writing_log.csv")
+first &lt;- aggregate(score ~ participant + condition, d[d$attempt == 1, ], mean)
+last  &lt;- aggregate(score ~ participant + condition, d, function(x) tail(x, 1))
+g &lt;- merge(first, last, by = c("participant", "condition")); g$gain &lt;- g$score.y - g$score.x
+summary(aov(gain ~ condition + Error(participant/condition), data = g))</code></pre>
+    </details>
+    <p class="note" id="wnote"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band rule" id="robot">
+ <div class="wrap">
+  <h2>로봇 말투 실험실: 어떻게 말해야 믿음이 갈까</h2>
+  <div class="mod">
+   <dl class="story">
+    <span class="tag">영어와 영미문화</span>
+    <dt>수업에서</dt><dd>공손성, 비언어 커뮤니케이션, 사회계층과 언어(백화점 점원의 /r/ 발음 연구)를 배우며, 같은 말도 누가 어떻게 하느냐에 따라 관계가 달라진다는 걸 알았습니다.</dd>
+    <dt class="q">생긴 질문</dt><dd>로봇이 거절하거나, 되묻거나, 끼어들어야 할 때 <b>어떤 말투·담화표지·시선이 사람에게 신뢰를 줄까요?</b></dd>
+    <dt>만든 것</dt><dd>상황, 공손 전략, 담화표지, 시선을 바꿔 가며 로봇의 말을 만들고, 듣는 사람이 적절함과 따뜻함을 평가해 비교하는 작은 실험 도구입니다.</dd>
+   </dl>
+   <div class="tool" aria-label="로봇 말투 실험실 도구">
+    <div class="robot">
+     <div class="stage">
+      <p class="user" id="uSay"></p>
+      <svg id="face" viewBox="0 0 320 220" role="img" aria-label="로봇 얼굴"></svg>
+      <div class="bubble" id="rSay" aria-live="polite"></div>
+      <div class="ctrl" style="margin-top:10px"><button class="pri" id="speak" type="button">로봇 목소리로 듣기</button><span class="note" id="sstat"></span></div>
+     </div>
+     <div class="opts">
+      <div class="ctrl"><label for="scn">상황<select id="scn"><option value="refuse">거절: 창문을 열어 달라는 부탁</option><option value="clarify">되묻기: “그거 가져다줘”</option><option value="interrupt">끼어들기: 뜨거운 팬 경고</option></select></label>
+       <label>언어<span class="seg" id="langSeg"><button type="button" data-v="ko" aria-pressed="true">한국어</button><button type="button" data-v="en" aria-pressed="false">English</button></span></label>
+       <label id="regL">말 높이<span class="seg" id="regSeg"><button type="button" data-v="pol" aria-pressed="true">존댓말</button><button type="button" data-v="cas" aria-pressed="false">반말</button></span></label></div>
+      <fieldset><legend>공손 전략 (Brown &amp; Levinson)</legend><div class="radio" id="strat"></div></fieldset>
+      <fieldset><legend>담화표지</legend><div class="radio"><label><input type="radio" name="dm" value="0" checked>없음</label><label><input type="radio" name="dm" value="1">있음 (“음,” “Well,”)</label></div></fieldset>
+      <fieldset><legend>비언어: 시선</legend><div class="radio"><label><input type="radio" name="gz" value="user" checked>사용자 응시</label><label><input type="radio" name="gz" value="away">시선 내림</label><label><input type="radio" name="gz" value="tilt">고개 기울임</label></div></fieldset>
+     </div>
+    </div>
+    <div class="rate">
+     <span>적절함 <span class="seg" id="rA"></span></span>
+     <span>따뜻함 <span class="seg" id="rW"></span></span>
+     <button id="saveR" type="button" class="pri">평가 기록</button>
+    </div>
+    <h3 style="margin-top:18px">전략별 평균 적절함 <span class="note" id="nR"></span></h3>
+    <div class="bars" id="bars"></div>
+    <details><summary>평가 기록 보기 · CSV 복사</summary><div class="scroll"><table><thead><tr><th>#</th><th>상황</th><th>언어</th><th>전략</th><th>담화표지</th><th>시선</th><th class="n">적절함</th><th class="n">따뜻함</th></tr></thead><tbody id="rlog"></tbody></table></div><p><button id="copyR" type="button">CSV 복사</button> <span class="note" id="copyRs"></span></p></details>
+    <p class="note">처음 보이는 평가 5건은 사용 예시를 보여주기 위한 시연용 값입니다. 실제 결과가 아닙니다.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band rule" id="next">
+ <div class="wrap">
+  <h2 style="color:var(--ink)">다음 단계</h2>
+  <ul>
+   <li><b>모음 코치:</b> 한국인 학습자 10명을 대상으로 A·B·C 피드백 조건에서 시도 전후 점수를 비교하는 파일럿 연구 (반복측정 분산분석).</li>
+   <li><b>작문 피드백 설계실:</b> 실제 학습자 글로 오류 유형과 가중치를 다듬고, A·B·C 보기 방식에서 학습자가 고쳐 쓴 정도를 비교하기. 기계가 확신하지 못한 문장을 교사에게 넘기는 방식이 신뢰에 어떤 영향을 주는지도 보기.</li>
+   <li><b>로봇 말투 실험실:</b> 한국어·영어 화자가 같은 전략을 다르게 평가하는지 비교하고, 실제 로봇(또는 화면 속 에이전트)에서 시선·고개 동작과 함께 시험하기.</li>
+  </ul>
+  <p>참고: Hillenbrand, J. et al. (1995), Acoustic characteristics of American English vowels, JASA 97(5) · Traunmüller, H. (1990), Bark 변환식 · Labov, W. (1966), The Social Stratification of English in New York City · Brown, P. &amp; Levinson, S. (1987), Politeness.</p>
+ </div>
+</footer>
+<script>
+// Vowel formant engine: LPC-based F1/F2 estimation + simple source-filter synthesis.
+// Works in the browser (attaches to window.VE) and in Node (module.exports).
+(function (root) {
+  const TARGET_FS = 11025;
+
+  // Windowed-sinc low-pass + fractional resampling to TARGET_FS
+  function resample(x, fs, outFs) {
+    if (fs === outFs) return Float64Array.from(x);
+    const ratio = fs / outFs, cutoff = 0.45 * Math.min(1, 1 / ratio), half = 16;
+    const n = Math.floor(x.length / ratio), y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const c = i * ratio, c0 = Math.floor(c);
+      let acc = 0, wsum = 0;
+      for (let k = c0 - half * Math.ceil(ratio); k <= c0 + half * Math.ceil(ratio); k++) {
+        if (k < 0 || k >= x.length) continue;
+        const t = (k - c) * cutoff;
+        const sinc = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+        const w = 0.5 + 0.5 * Math.cos(Math.PI * (k - c) / (half * Math.ceil(ratio) + 1));
+        acc += x[k] * sinc * w; wsum += sinc * w;
+      }
+      y[i] = wsum ? acc / wsum : 0;
+    }
+    return y;
+  }
+
+  function levinson(r, p) {
+    const a = new Float64Array(p + 1); a[0] = 1; let e = r[0];
+    if (e <= 0) return null;
+    for (let i = 1; i <= p; i++) {
+      let acc = r[i];
+      for (let j = 1; j < i; j++) acc += a[j] * r[i - j];
+      const k = -acc / e;
+      const prev = a.slice();
+      for (let j = 1; j < i; j++) a[j] = prev[j] + k * prev[i - j];
+      a[i] = k; e *= (1 - k * k);
+      if (e <= 0) return null;
+    }
+    return a;
+  }
+
+  // Durand–Kerner roots of z^p + a1 z^(p-1) + ... + ap
+  function roots(a) {
+    const p = a.length - 1;
+    let z = [];
+    for (let i = 0; i < p; i++) {
+      const ang = 2 * Math.PI * i / p + 0.4;
+      z.push([0.9 * Math.cos(ang), 0.9 * Math.sin(ang)]);
+    }
+    const mul = (u, v) => [u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0]];
+    const div = (u, v) => { const d = v[0] * v[0] + v[1] * v[1] || 1e-30; return [(u[0] * v[0] + u[1] * v[1]) / d, (u[1] * v[0] - u[0] * v[1]) / d]; };
+    for (let it = 0; it < 500; it++) {
+      let delta = 0;
+      for (let i = 0; i < p; i++) {
+        let f = [1, 0];
+        for (let k = 1; k <= p; k++) { f = mul(f, z[i]); f[0] += a[k]; }
+        let d = [1, 0];
+        for (let j = 0; j < p; j++) if (j !== i) d = mul(d, [z[i][0] - z[j][0], z[i][1] - z[j][1]]);
+        const s = div(f, d);
+        z[i] = [z[i][0] - s[0], z[i][1] - s[1]];
+        delta = Math.max(delta, Math.abs(s[0]) + Math.abs(s[1]));
+      }
+      if (delta < 1e-10) break;
+    }
+    return z;
+  }
+
+  function frameFormants(frame, fs, order) {
+    const n = frame.length, x = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const pre = frame[i] - (i ? 0.97 * frame[i - 1] : 0);
+      x[i] = pre * (0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1)));
+    }
+    const r = new Float64Array(order + 1);
+    for (let l = 0; l <= order; l++) { let s = 0; for (let i = l; i < n; i++) s += x[i] * x[i - l]; r[l] = s; }
+    r[0] *= 1.0001;
+    const a = levinson(r, order);
+    if (!a) return null;
+    const out = [];
+    for (const [re, im] of roots(Array.from(a))) {
+      if (im <= 0) continue;
+      const f = Math.atan2(im, re) * fs / (2 * Math.PI);
+      const bw = -Math.log(Math.hypot(re, im)) * fs / Math.PI;
+      if (f > 150 && f < fs / 2 - 100 && bw < 600) out.push({ f, bw });
+    }
+    out.sort((p, q) => p.f - q.f);
+    return out;
+  }
+
+  const median = v => { const s = v.slice().sort((p, q) => p - q); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+  // Main entry: returns {f1, f2, frames, voicedMs} or {error}
+  function analyze(samples, fs, opts = {}) {
+    const y = resample(samples, fs, TARGET_FS);
+    const win = Math.round(0.03 * TARGET_FS), hop = Math.round(0.01 * TARGET_FS);
+    const rms = [], zcr = [];
+    for (let s = 0; s + win <= y.length; s += hop) {
+      let e = 0, z = 0;
+      for (let i = s; i < s + win; i++) { e += y[i] * y[i]; if (i > s && (y[i] >= 0) !== (y[i - 1] >= 0)) z++; }
+      rms.push(Math.sqrt(e / win)); zcr.push(z / win);
+    }
+    if (!rms.length) return { error: '소리가 너무 짧아요.' };
+    const peak = Math.max(...rms);
+    if (peak < 1e-4) return { error: '소리가 거의 들리지 않아요.' };
+    // longest voiced run: loud enough and low zero-crossing rate
+    let best = [0, -1], cur = -1;
+    for (let i = 0; i <= rms.length; i++) {
+      const v = i < rms.length && rms[i] > 0.25 * peak && zcr[i] < 0.25;
+      if (v && cur < 0) cur = i;
+      if (!v && cur >= 0) { if (i - cur > best[1] - best[0] + 1) best = [cur, i - 1]; cur = -1; }
+    }
+    const len = best[1] - best[0] + 1;
+    if (len < 5) return { error: '모음 구간을 찾지 못했어요. 모음을 0.5초 이상 길게 소리 내 주세요.' };
+    // steady middle 50%
+    const a = best[0] + Math.floor(len * 0.25), b = best[0] + Math.ceil(len * 0.75);
+    const order = opts.order || 12;
+    const f1s = [], f2s = [];
+    for (let i = a; i <= b; i++) {
+      const fr = frameFormants(y.subarray(i * hop, i * hop + win), TARGET_FS, order);
+      if (!fr || fr.length < 2) continue;
+      // F1 in 200–1200, F2 the next one above F1+200 and in 600–3300
+      const c1 = fr.find(o => o.f >= 200 && o.f <= 1200 && o.bw < 400);
+      if (!c1) continue;
+      const f1 = c1.f;
+      const pool = fr.filter(o => o.f > f1 + 200 && o.f >= 600 && o.f <= 3300);
+      const c2 = pool.find(o => o.bw < 300) || pool[0];
+      if (!c2) continue;
+      const f2 = c2.f;
+      f1s.push(f1); f2s.push(f2);
+    }
+    if (f1s.length < 3) return { error: '포먼트를 안정적으로 찾지 못했어요. 조용한 곳에서 다시 녹음해 주세요.' };
+    return { f1: median(f1s), f2: median(f2s), frames: f1s.length, voicedMs: len * 10 };
+  }
+
+  // Source-filter vowel synthesis (cascade of 2-pole resonators), for demos and tests
+  function synth(f1, f2, opts = {}) {
+    const fs = opts.fs || 44100, dur = opts.dur || 0.7, f0 = opts.f0 || 200;
+    const f3 = opts.f3 || Math.max(2600, f2 + 550);
+    const formants = [[f1, 80], [f2, 100], [f3, 150], [opts.f4 || f3 + 900, 200]];
+    const n = Math.round(fs * dur), x = new Float64Array(n);
+    let phase = 0;
+    for (let i = 0; i < n; i++) {
+      const vib = f0 * (1 + 0.01 * Math.sin(2 * Math.PI * 5 * i / fs));
+      phase += vib / fs;
+      if (phase >= 1) { phase -= 1; x[i] = 1; }
+    }
+    // glottal low-pass (2 poles at ~0.95)
+    let g1 = 0, g2 = 0;
+    for (let i = 0; i < n; i++) { g1 = 0.95 * g1 + x[i]; g2 = 0.95 * g2 + g1; x[i] = g2; }
+    let y = x;
+    for (const [F, B] of formants) {
+      const r = Math.exp(-Math.PI * B / fs), th = 2 * Math.PI * F / fs;
+      const c1 = 2 * r * Math.cos(th), c2 = -r * r, gain = 1 - c1 - c2;
+      const out = new Float64Array(n); let p1 = 0, p2 = 0;
+      for (let i = 0; i < n; i++) { const v = gain * y[i] + c1 * p1 + c2 * p2; out[i] = v; p2 = p1; p1 = v; }
+      y = out;
+    }
+    // lip radiation (first difference) + envelope + normalize
+    const z = new Float32Array(n); let mx = 0;
+    for (let i = 0; i < n; i++) {
+      const env = Math.min(1, i / (0.05 * fs), (n - i) / (0.08 * fs));
+      z[i] = (y[i] - (i ? y[i - 1] : 0)) * env; mx = Math.max(mx, Math.abs(z[i]));
+    }
+    for (let i = 0; i < n; i++) z[i] = 0.8 * z[i] / (mx || 1);
+    return { samples: z, fs };
+  }
+
+  // Approximate mean F1/F2 (Hz) from Hillenbrand et al. (1995), adult women (high) and men (low)
+  const REF = {
+    high: { i: [437, 2761], ɪ: [483, 2365], ɛ: [731, 2058], æ: [669, 2349], ɑ: [936, 1551], ʌ: [753, 1426], ʊ: [519, 1225], u: [459, 1105] },
+    low: { i: [342, 2322], ɪ: [427, 2034], ɛ: [580, 1799], æ: [588, 1952], ɑ: [768, 1333], ʌ: [623, 1200], ʊ: [469, 1122], u: [378, 997] }
+  };
+  const bark = f => 26.81 * f / (1960 + f) - 0.53;           // Traunmüller (1990)
+  const dist = (a, b) => Math.hypot(bark(a[0]) - bark(b[0]), bark(a[1]) - bark(b[1]));
+  // Score the attempt against the target and its confusable partner
+  function judge(f1, f2, voice, target, partner) {
+    const ref = REF[voice], me = [f1, f2];
+    const dt = dist(me, ref[target]), dp = dist(me, ref[partner]);
+    const nearest = Object.keys(ref).reduce((p, v) => dist(me, ref[v]) < dist(me, ref[p]) ? v : p, target);
+    const score = Math.round(100 * dp / (dt + dp));
+    const dF1 = bark(ref[target][0]) - bark(f1), dF2 = bark(ref[target][1]) - bark(f2);
+    return { dt, dp, nearest, score, dF1, dF2, soundsLike: dp < dt ? partner : target };
+  }
+
+  const api = { analyze, synth, frameFormants, resample, REF, bark, dist, judge };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.VE = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// Tiny English grammar with "mal-rules" (error rules), parsed by a memoized span chart.
+// Returns the parse with the fewest errors, so learner sentences still get a tree.
+(function (root) {
+  const L = {}; // word -> [tags]
+  const add = (w, t) => { (L[w] = L[w] || []).includes(t) || L[w].push(t); };
+  const each = (s, t) => s.split(' ').forEach(w => add(w, t));
+
+  each('a an this that every each one', 'DetSg');
+  each('these those many two three several few both', 'DetPl');
+  each('the my your his her our their some no its any', 'Det');
+  each('he she it', 'PronS3');
+  each('i you we they', 'PronS');
+  each('me him her us them it you', 'PronO');
+  each('in on at to with for from about of after before by under near', 'P');
+  each('very really so too', 'Int');
+  each('quickly slowly often always yesterday today tomorrow here there well hard late early together now every_day', 'Adv');
+  each('big small new old good bad happy kind red blue interesting difficult easy tired hungry beautiful smart friendly important busy hot cold fast', 'Adj');
+  each('can will should must could would may might', 'Modal');
+  each('not', 'Neg');
+  each('and', 'Conj');
+  add('is', 'CopS'); add('was', 'CopAny'); add('am', 'CopNS'); add('are', 'CopNS'); add('were', 'CopAny');
+  add('does', 'DoS'); add('do', 'DoNS'); add('did', 'DoAny');
+
+  const sg = 'book apple student teacher robot friend dog cat school class house car phone computer sentence word window door store city movie song game question idea professor day week year morning letter cup table room park library bus bag pen orange egg hour umbrella';
+  const PL = {}, SG = {};
+  const irregPl = { child: 'children', person: 'people', man: 'men', woman: 'women', city: 'cities', bus: 'buses', class: 'classes' };
+  sg.split(' ').forEach(n => {
+    add(n, 'NSg');
+    const pl = irregPl[n] || (/(s|sh|ch|x)$/.test(n) ? n + 'es' : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's');
+    add(pl, 'NPl'); PL[n] = pl; SG[pl] = n;
+  });
+  Object.entries({ child: 'children', person: 'people', man: 'men', woman: 'women' }).forEach(([s, p]) => { add(s, 'NSg'); add(p, 'NPl'); PL[s] = p; SG[p] = s; });
+  each('water music coffee homework information advice money english korean rice milk furniture school class bed church work', 'NMass');
+  add('home', 'Adv');
+  each('seoul korea iris jiyu tom mary london america', 'PropN');
+
+  const past = { go: 'went', eat: 'ate', have: 'had', make: 'made', take: 'took', see: 'saw', read: 'read', write: 'wrote', buy: 'bought', know: 'knew', give: 'gave', speak: 'spoke', teach: 'taught', drink: 'drank', run: 'ran', meet: 'met', find: 'found', get: 'got', come: 'came', sleep: 'slept', think: 'thought', say: 'said', tell: 'told', bring: 'brought', understand: 'understood', sing: 'sang' };
+  const verbs = 'go eat like want have make take see play study read write live work buy need know love watch give open close help speak learn teach drink walk run visit call meet find get use start finish cook sing listen look come sleep think say tell bring carry clean wash practice understand';
+  const S3 = {}, BASE = {};
+  verbs.split(' ').forEach(v => {
+    add(v, 'VBase'); BASE[v] = v;
+    const s3 = v === 'have' ? 'has' : /(s|sh|ch|x|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : v + 's';
+    add(s3, 'VS3'); S3[v] = s3; BASE[s3] = v;
+    const pt = past[v] || (/e$/.test(v) ? v + 'd' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : /^(stop|plan)$/.test(v) ? v + v.slice(-1) + 'ed' : v + 'ed');
+    add(pt, 'VPast'); BASE[pt] = v;
+    const ing = /ie$/.test(v) ? v.slice(0, -2) + 'ying' : /[^e]e$/.test(v) ? v.slice(0, -1) + 'ing' : /^(run|stop|plan|swim|sit|get)$/.test(v) ? v + v.slice(-1) + 'ing' : v + 'ing';
+    add(ing, 'VIng'); BASE[ing] = v;
+  });
+  // modal + past-form verbs are also "base" for "read"
+  const R = []; // rules: [lhs, [rhs...], err?]
+  const r = (lhs, rhs, err) => R.push({ lhs, rhs: rhs.split(' '), err: err || null });
+
+  // Sentence + agreement
+  r('S', 'NP3 VP3'); r('S', 'NPn VPn'); r('S', 'NP3 VPa'); r('S', 'NPn VPa');
+  r('S', 'NP3 VPn', 'agr3'); r('S', 'NPn VP3', 'agrPl');
+  // Noun phrases
+  r('NP3', 'DetSg Nom'); r('NP3', 'Det Nom'); r('NP3', 'Det NomM'); r('NP3', 'NomM'); r('NP3', 'PropN'); r('NP3', 'PronS3');
+  r('NP3', 'NP3 PP');
+  r('NP3', 'Nom', 'det');                 // bare singular count noun: "I bought book"
+  r('NPn', 'DetPl NomP'); r('NPn', 'Det NomP'); r('NPn', 'NomP'); r('NPn', 'PronS'); r('NPn', 'NPn PP');
+  r('NPn', 'NPx Conj NPx');
+  r('NPn', 'DetSg NomP', 'detnum');       // "a books"
+  r('NP3', 'DetPl Nom', 'detnum');        // "many book"
+  r('NPx', 'NP3'); r('NPx', 'NPn');
+  r('NPo', 'NP3'); r('NPo', 'NPnO'); r('NPo', 'PronO');
+  r('NPnO', 'DetPl NomP'); r('NPnO', 'Det NomP'); r('NPnO', 'NomP'); r('NPnO', 'NPnO PP'); r('NPnO', 'DetSg NomP', 'detnum');
+  r('Nom', 'NSg'); r('Nom', 'AdjP Nom'); r('NomP', 'NPl'); r('NomP', 'AdjP NomP'); r('NomM', 'NMass'); r('NomM', 'AdjP NomM');
+  r('AdjP', 'Adj'); r('AdjP', 'Int Adj');
+  r('PP', 'P NPo');
+  // Verb phrases: complements
+  const comps = ['', ' NPo', ' PP', ' NPo PP', ' Adv', ' NPo Adv', ' PP Adv', ' NPo NPo', ' PP PP'];
+  comps.forEach(c => { r('VP3', 'VS3' + c); r('VPn', 'VBase' + c); r('VPa', 'VPast' + c); r('VB', 'VBase' + c); r('VG', 'VIng' + c); });
+  r('VP3', 'Adv VP3'); r('VPn', 'Adv VPn'); r('VPa', 'Adv VPa');
+  const pred = ['AdjP', 'NPo', 'PP', 'VG', 'Adv', 'AdjP PP'];
+  pred.forEach(p => { r('VP3', 'CopS ' + p); r('VPn', 'CopNS ' + p); r('VPa', 'CopAny ' + p); r('VP3', 'CopS Neg ' + p); r('VPn', 'CopNS Neg ' + p); });
+  r('VPa', 'Modal VB'); r('VPa', 'Modal Neg VB'); r('VB', 'be AdjP');
+  r('VP3', 'DoS Neg VB'); r('VPn', 'DoNS Neg VB'); r('VPa', 'DoAny Neg VB');
+  r('VPa', 'Modal VS3x', 'modal'); r('VPa', 'Modal VPastx', 'modal');
+  r('VP3', 'DoS Neg VS3x', 'doS');
+  comps.forEach(c => { r('VS3x', 'VS3' + c); r('VPastx', 'VPast' + c); });
+  r('VG', 'Adv VG');
+  r('VP3', 'AdjP', 'cop'); r('VPn', 'AdjP', 'cop'); r('VP3', 'Neg AdjP', 'cop');   // "He very happy" (missing be)
+  add('be', 'be');
+
+  const byLhs = {};
+  R.forEach(x => (byLhs[x.lhs] = byLhs[x.lhs] || []).push(x));
+
+  function tokenize(s) {
+    return s.toLowerCase().replace(/[’']/g, "'").replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/every day/g, 'every_day').replace(/[.!?,]/g, ' ').split(/\s+/).filter(Boolean);
+  }
+
+  function parse(sentence) {
+    const toks = tokenize(sentence);
+    const n = toks.length;
+    const unknown = toks.filter(t => !L[t]);
+    if (!n) return { toks, tree: null, errors: [], unknown };
+    const memo = new Map();
+    // best(cat,i,j) -> {cost, tree} or null
+    function best(cat, i, j, depth) {
+      const key = cat + ':' + i + ':' + j;
+      if (memo.has(key)) return memo.get(key);
+      memo.set(key, null); // cycle guard
+      let res = null;
+      if (j === i + 1 && L[toks[i]] && L[toks[i]].includes(cat)) res = { cost: 0, tree: { cat, word: toks[i], i } };
+      for (const rule of byLhs[cat] || []) {
+        const seqs = split(rule.rhs, i, j);
+        for (const kids of seqs) {
+          if (!kids) continue;
+          const cost = kids.reduce((a, k) => a + k.cost, 0) + (rule.err ? 1 : 0);
+          if (!res || cost < res.cost) res = { cost, tree: { cat, err: rule.err, kids: kids.map(k => k.tree) } };
+        }
+      }
+      memo.set(key, res);
+      return res;
+    }
+    function split(rhs, i, j) {
+      if (rhs.length === 1) { const b = best(rhs[0], i, j); return b && !(rhs[0] === undefined) ? [[b]] : []; }
+      const out = [];
+      for (let k = i + 1; k <= j - (rhs.length - 1); k++) {
+        const first = best(rhs[0], i, k);
+        if (!first) continue;
+        for (const rest of split(rhs.slice(1), k, j)) out.push([first, ...rest]);
+      }
+      return out;
+    }
+    const top = best('S', 0, n);
+    const errors = [];
+    if (top) collect(top.tree, errors);
+    // a/an check on tokens
+    toks.forEach((t, i) => {
+      const nx = toks[i + 1]; if (!nx) return;
+      const vowel = /^[aeiou]/.test(nx) && !/^(uni|use|one|eu)/.test(nx) || /^hour/.test(nx);
+      if (t === 'a' && vowel) errors.push({ type: 'an', i, j: i + 1 });
+      if (t === 'an' && !vowel) errors.push({ type: 'a', i, j: i + 1 });
+    });
+    return { toks, tree: top ? top.tree : null, cost: top ? top.cost : null, errors, unknown, hasVerb: toks.some(t => (L[t] || []).some(x => /^V|^Cop|^Modal|^Do/.test(x))) };
+  }
+
+  function span(t) { if (t.word !== undefined) return [t.i, t.i + 1]; const a = span(t.kids[0]), b = span(t.kids[t.kids.length - 1]); return [a[0], b[1]]; }
+  function collect(t, out, sNode) {
+    if (t.cat === 'S') sNode = t;
+    if (t.err) {
+      const e = { type: t.err };
+      if (t.err === 'agr3' || t.err === 'agrPl') { e.subj = span(t.kids[0]); e.verb = headVerb(t.kids[1]); }
+      else if (t.err === 'det' || t.err === 'detnum') { e.np = span(t); e.noun = headNoun(t); e.det = t.kids[0].word !== undefined ? t.kids[0] : null; }
+      else if (t.err === 'cop') { e.at = span(t)[0]; e.subjCat = sNode ? sNode.kids[0].cat : 'NP3'; e.subj = sNode ? span(sNode.kids[0]) : null; }
+      else { e.verb = headVerb(t.kids[t.kids.length - 1]); e.aux = t.kids[0].word; }
+      out.push(e);
+    }
+    (t.kids || []).forEach(k => collect(k, out, sNode));
+  }
+  function headVerb(t) { if (t.word !== undefined) return /^V/.test(t.cat) ? t : null; for (const k of t.kids) { const h = headVerb(k); if (h) return h; } return null; }
+  function headNoun(t) { if (t.word !== undefined) return /^N/.test(t.cat) ? t : null; for (const k of t.kids) { const h = headNoun(k); if (h) return h; } return null; }
+
+  function bracket(t) { return t.word !== undefined ? `(${t.cat} ${t.word})` : `(${t.cat}${t.err ? '*' + t.err : ''} ${t.kids.map(bracket).join(' ')})`; }
+
+  const api = { parse, bracket, span, S3, BASE, PL, SG, lexicon: L, rules: R };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MP = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Resolve a CSS custom colour (including light-dark()) to an rgb() string for SVG attributes
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const copyText = (txt, out) => {
+  try { navigator.clipboard.writeText(txt).then(() => { out.textContent = '복사했어요. 스프레드시트나 R에 붙여 넣으세요.'; }, () => { out.textContent = '복사가 막혀 있어요. 표를 직접 선택해 복사해 주세요.'; }); }
+  catch (e) { out.textContent = '복사가 막혀 있어요. 표를 직접 선택해 복사해 주세요.'; }
+};
+
+/* ---------------- 1. Vowel coach ---------------- */
+const PAIRS = [
+  { id: 'ae', words: { 'ɛ': 'bed', 'æ': 'bad' }, t: 'æ', p: 'ɛ' },
+  { id: 'ih', words: { 'i': 'beat', 'ɪ': 'bit' }, t: 'ɪ', p: 'i' },
+  { id: 'uh', words: { 'ɑ': 'cot', 'ʌ': 'cut' }, t: 'ʌ', p: 'ɑ' },
+  { id: 'uu', words: { 'u': 'pool', 'ʊ': 'pull' }, t: 'ʊ', p: 'u' }
+];
+const TIP = {
+  'æ': '‘에’보다 입을 옆으로 넓게 벌리고, 혀는 앞쪽에 둔 채 길게 소리 내요.',
+  'ɛ': '한국어 ‘에’와 비슷하게, 턱은 반쯤만 내려요.',
+  'i': '입꼬리를 옆으로 당기고 길게 ‘이—’.',
+  'ɪ': '‘이’보다 힘을 빼고 혀를 살짝 낮춰 짧게.',
+  'ʌ': '힘을 뺀 짧은 ‘어’. 입을 너무 크게 벌리지 않아요.',
+  'ɑ': '입을 크게 벌린 ‘아’, 혀는 뒤쪽 아래로.',
+  'u': '입술을 둥글게 내밀고 길게 ‘우—’.',
+  'ʊ': '‘우’보다 입술 힘을 빼고 짧게.'
+};
+let pair = PAIRS[0], target = pair.t, partner = pair.p, last = null, lastSynth = null, vlog = [];
+const word = v => pair.words[v];
+
+$('pair').innerHTML = PAIRS.map(p => `<option value="${p.id}">${Object.values(p.words).join(' – ')}</option>`).join('');
+function drawSeg() {
+  $('tgtSeg').innerHTML = Object.keys(pair.words).map(v => `<button type="button" data-v="${v}" aria-pressed="${v === target}">${word(v)} /${v}/</button>`).join('');
+}
+$('tgtSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  target = b.dataset.v; partner = Object.keys(pair.words).find(v => v !== target);
+  drawSeg(); if (last) showResult(last.f1, last.f2, last.src, false); else renderEmpty();
+});
+$('pair').addEventListener('change', () => {
+  pair = PAIRS.find(p => p.id === $('pair').value); target = pair.t; partner = pair.p; drawSeg(); last = null; renderEmpty(); status('');
+});
+$('voice').addEventListener('change', () => { if (last) showResult(last.f1, last.f2, last.src, false); else renderEmpty(); });
+$('view').addEventListener('change', applyView);
+function applyView() {
+  const v = $('view').value;
+  ['A', 'B', 'C'].forEach(k => $('p' + k).classList.toggle('off', v !== 'all' && v !== k));
+  drawChart();
+}
+function status(t, err) { $('vstat').textContent = t; $('vstat').classList.toggle('err', !!err); }
+
+function renderEmpty() {
+  $('score').textContent = '–'; $('verdict').textContent = '녹음을 올리거나 시연 버튼을 눌러 보세요.';
+  $('endP').textContent = word(partner); $('endT').textContent = word(target); $('mk').style.left = '50%';
+  $('coach').innerHTML = `<li>${esc(TIP[target])}</li>`;
+  drawChart(); drawTongue(null);
+}
+
+function showResult(f1, f2, src, log) {
+  const voice = $('voice').value;
+  const j = VE.judge(f1, f2, voice, target, partner);
+  last = { f1, f2, src, j };
+  $('score').textContent = j.score;
+  $('endP').textContent = word(partner); $('endT').textContent = word(target);
+  $('mk').style.left = Math.max(2, Math.min(98, j.score)) + '%';
+  $('verdict').textContent = j.soundsLike === target ? `‘${word(target)}’로 들려요.` : `‘${word(target)}’보다 ‘${word(partner)}’에 가깝게 들려요.`;
+  const th = 0.35, tips = [];
+  if (j.dF1 > th) tips.push('입을 조금 더 벌리고 혀를 아래로 내려 보세요.');
+  if (j.dF1 < -th) tips.push('입을 조금 덜 벌리고 혀를 위로 올려 보세요.');
+  if (j.dF2 > th) tips.push('혀를 앞으로 밀어 보세요.');
+  if (j.dF2 < -th) tips.push('혀를 뒤로 당겨 보세요' + (/[uʊ]/.test(target) ? ' (입술은 살짝 둥글게).' : '.'));
+  if (!tips.length) tips.push('목표 위치와 거의 같아요. 이 느낌을 기억하세요.');
+  tips.push(TIP[target]);
+  $('coach').innerHTML = tips.map(t => `<li>${esc(t)}</li>`).join('');
+  drawChart(); drawTongue(j);
+  if (log) {
+    vlog.push({ n: vlog.length + 1, pid: $('pid').value.trim() || 'P01', cond: $('view').value, src, voice, target, partner, f1: Math.round(f1), f2: Math.round(f2), score: j.score, like: j.soundsLike });
+    renderLog();
+  }
+}
+function renderLog() {
+  $('nlog').textContent = vlog.length;
+  $('vlog').innerHTML = vlog.slice().reverse().map(r => `<tr><td class="n">${r.n}</td><td>${esc(r.pid)}</td><td>${r.cond}</td><td>${esc(r.src)}</td><td>${word(r.target) || r.target} /${r.target}/</td><td class="n">${r.f1}</td><td class="n">${r.f2}</td><td class="n">${r.score}</td><td>/${r.like}/</td></tr>`).join('');
+}
+$('copyV').addEventListener('click', () => {
+  const h = 'trial,participant,condition,source,voice,target,partner,F1,F2,score,sounds_like';
+  copyText([h].concat(vlog.map(r => [r.n, r.pid, r.cond, r.src, r.voice, r.target, r.partner, r.f1, r.f2, r.score, r.like].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))).join('\n'), $('copyVs'));
+});
+
+// Chart: x = F2 (front at left), y = F1 (high tongue at top), Bark scale
+const chartBox = $('chart'), cs = $('chartSvg');
+function drawChart() {
+  const W = chartBox.clientWidth, H = chartBox.clientHeight; if (!W || !H) return;
+  const ref = VE.REF[$('voice').value], b = VE.bark, m = { l: 12, r: 12, t: 26, b: 46 };
+  const vals = Object.values(ref).concat(last ? [[last.f1, last.f2]] : []);
+  const x0 = Math.min(...vals.map(v => b(v[1]))) - 0.6, x1 = Math.max(...vals.map(v => b(v[1]))) + 0.6;
+  const y0 = Math.min(...vals.map(v => b(v[0]))) - 0.5, y1 = Math.max(...vals.map(v => b(v[0]))) + 0.5;
+  const X = f2 => m.l + (x1 - b(f2)) / (x1 - x0) * (W - m.l - m.r);
+  const Y = f1 => m.t + (b(f1) - y0) / (y1 - y0) * (H - m.t - m.b);
+  let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${css('--per')}"/></marker></defs>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="none" stroke="${css('--rule')}"/>`;
+  s += `<text x="${m.l}" y="${H - m.b + 18}" fill="${css('--mute')}" font-size="13">← 혀 앞</text><text x="${W - m.r}" y="${H - m.b + 18}" text-anchor="end" fill="${css('--mute')}" font-size="13">혀 뒤 →</text>`;
+  s += `<text x="${m.l}" y="${m.t - 8}" fill="${css('--mute')}" font-size="13">↑ 혀 높음</text><text x="${m.l}" y="${H - 6}" fill="${css('--mute')}" font-size="13">↓ 혀 낮음</text>`;
+  for (const [v, [f1, f2]] of Object.entries(ref)) {
+    const isT = v === target, isP = v === partner;
+    if (isT) s += `<circle cx="${X(f2)}" cy="${Y(f1)}" r="16" fill="none" stroke="${css('--mac')}" stroke-width="2.5"/>`;
+    if (isP) s += `<circle cx="${X(f2)}" cy="${Y(f1)}" r="16" fill="none" stroke="${css('--mute')}" stroke-dasharray="3 3"/>`;
+    s += `<text x="${X(f2)}" y="${Y(f1) + 5}" text-anchor="middle" font-family="Noto Sans" font-size="${isT || isP ? 16 : 14}" font-weight="${isT ? 700 : 400}" fill="${isT ? css('--mac') : css('--mute')}">${v}</text>`;
+  }
+  if (last) {
+    const ux = X(last.f2), uy = Y(last.f1), tx = X(ref[target][1]), ty = Y(ref[target][0]);
+    const d = Math.hypot(tx - ux, ty - uy);
+    if (d > 26) { const k = (d - 20) / d; s += `<line x1="${ux}" y1="${uy}" x2="${ux + (tx - ux) * k}" y2="${uy + (ty - uy) * k}" stroke="${css('--per')}" stroke-width="2" marker-end="url(#ah)"/>`; }
+    s += `<circle cx="${ux}" cy="${uy}" r="7" fill="${css('--per')}"/>`;
+  }
+  cs.innerHTML = s;
+}
+const chartRO = new ResizeObserver(drawChart); chartRO.observe(chartBox);
+
+// Tongue profile (mid-sagittal, facing left). height/front from Bark values relative to the reference space.
+function tonguePos(f1, f2) {
+  const ref = VE.REF[$('voice').value], b = VE.bark, v = Object.values(ref);
+  const lo1 = Math.min(...v.map(x => b(x[0]))), hi1 = Math.max(...v.map(x => b(x[0])));
+  const lo2 = Math.min(...v.map(x => b(x[1]))), hi2 = Math.max(...v.map(x => b(x[1])));
+  const cl = x => Math.max(-0.15, Math.min(1.15, x));
+  return { h: cl(1 - (b(f1) - lo1) / (hi1 - lo1)), f: cl((b(f2) - lo2) / (hi2 - lo2)) };
+}
+function tonguePath(p, closed) {
+  const x = 200 - p.f * 96, y = 88 + (1 - p.h) * 66, jaw = (1 - p.h) * 16, tx = 72, ty = 130 + jaw * 0.7;
+  let d = `M${tx} ${ty} C ${tx + 14} ${ty - 16}, ${x - 52} ${y}, ${x} ${y} C ${x + 40} ${y}, 228 ${y + 34}, 228 206`;
+  if (closed) d += ` L 128 206 C 96 206, ${tx} ${ty + 34}, ${tx} ${ty} Z`;
+  return d;
+}
+function drawTongue(j) {
+  const ref = VE.REF[$('voice').value], tp = tonguePos(ref[target][0], ref[target][1]);
+  const up = last ? tonguePos(last.f1, last.f2) : null;
+  const jaw = ((up || tp).h < 1 ? 1 - (up || tp).h : 0) * 16;
+  const ink = css('--ink'), mute = css('--mute');
+  let s = '';
+  // upper lip, alveolar ridge, hard palate, velum, pharynx wall
+  s += `<path d="M30 86 C 42 80, 52 82, 58 90" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<path d="M58 90 L 74 90 C 96 64, 156 58, 204 70 C 222 76, 236 92, 240 112 L 240 206" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<path d="M60 90 L 64 102 L 70 90 Z" fill="${ink}"/>`;
+  // lower teeth, lower lip and jaw (drop with an open vowel)
+  s += `<path d="M62 ${132 + jaw} L 66 ${120 + jaw} L 70 ${132 + jaw} Z" fill="${ink}"/>`;
+  s += `<path d="M30 ${140 + jaw} C 42 ${146 + jaw}, 54 ${144 + jaw}, 60 ${134 + jaw} M 60 ${134 + jaw} C 58 ${170 + jaw}, 86 ${206}, 128 206" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  const peak = q => [200 - q.f * 96, 88 + (1 - q.h) * 66];
+  if (up) s += `<path d="${tonguePath(up)}" fill="none" stroke="${css('--per')}" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>`;
+  s += `<path d="${tonguePath(tp)}" fill="none" stroke="${css('--mac')}" stroke-width="3" stroke-dasharray="7 5"/>`;
+  if (up) {
+    const [ux, uy] = peak(up), [tx, ty] = peak(tp), d = Math.hypot(tx - ux, ty - uy);
+    s += `<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${ink}"/></marker></defs>`;
+    if (d > 10) { const k = (d - 6) / d; s += `<line x1="${ux}" y1="${uy}" x2="${ux + (tx - ux) * k}" y2="${uy + (ty - uy) * k}" stroke="${ink}" stroke-width="2.5" marker-end="url(#ah2)"/>`; }
+    s += `<circle cx="${ux}" cy="${uy}" r="5" fill="${css('--per')}"/>`;
+  }
+  s += `<circle cx="${peak(tp)[0]}" cy="${peak(tp)[1]}" r="5" fill="none" stroke="${css('--mac')}" stroke-width="2.5"/>`;
+  s += `<text x="6" y="118" fill="${mute}" font-size="13">입술</text><text x="124" y="50" fill="${mute}" font-size="13">입천장</text><text x="248" y="160" fill="${mute}" font-size="13">목</text>`;
+  $('tongue').innerHTML = s;
+}
+
+function analyzeSamples(samples, fs, src) {
+  const r = VE.analyze(samples, fs);
+  if (r.error) { status(r.error, true); return; }
+  status(`${src} · 분석한 모음 구간 ${r.voicedMs}ms · F1 ${Math.round(r.f1)}Hz · F2 ${Math.round(r.f2)}Hz`);
+  showResult(r.f1, r.f2, src, true);
+}
+function demo(kind) {
+  const ref = VE.REF[$('voice').value], k = kind === 'L' ? 0.75 : 0;
+  const f1 = ref[target][0] + (ref[partner][0] - ref[target][0]) * k, f2 = ref[target][1] + (ref[partner][1] - ref[target][1]) * k;
+  const s = VE.synth(f1, f2, { f0: $('voice').value === 'high' ? 210 : 120, fs: 22050 });
+  lastSynth = s;
+  analyzeSamples(s.samples, s.fs, kind === 'L' ? '시연: 학습자 예시' : '시연: 목표 발음');
+}
+$('demoL').addEventListener('click', () => demo('L'));
+$('demoT').addEventListener('click', () => demo('T'));
+$('play').addEventListener('click', () => {
+  if (!lastSynth) { status('먼저 시연 버튼을 눌러 주세요.'); return; }
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, lastSynth.samples.length, lastSynth.fs);
+    buf.getChannelData(0).set(lastSynth.samples);
+    const node = ac.createBufferSource(); node.buffer = buf; node.connect(ac.destination); node.start();
+  } catch (e) { status('이 화면에서는 소리를 재생할 수 없어요.', true); }
+});
+$('audio').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  status('분석 중…');
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await ac.decodeAudioData(await f.arrayBuffer());
+    let x = buf.getChannelData(0);
+    if (x.length > buf.sampleRate * 6) x = x.subarray(0, buf.sampleRate * 6);
+    analyzeSamples(x, buf.sampleRate, '녹음: ' + f.name);
+  } catch (err) { status('이 파일 형식은 읽지 못했어요. WAV나 M4A로 다시 올려 주세요.', true); }
+  e.target.value = '';
+});
+drawSeg(); renderEmpty(); applyView(); demo('L');
+
+/* ---------------- 2. Writing feedback studio ---------------- */
+// A tiny rule-based scorer (built on the mal-rule grammar) + three ways to hand its judgement back.
+['lunch', 'dinner', 'breakfast', 'tennis', 'soccer'].forEach(w => { MP.lexicon[w] = ['NMass']; });
+const PASTOF = {};
+Object.entries(MP.lexicon).forEach(([w, tags]) => { if (tags.includes('VPast')) { const b = MP.BASE[w]; if (b && !PASTOF[b]) PASTOF[b] = w; } });
+const WT = { cop: 3, tense: 2, modal: 2, doS: 2, agr3: 1, agrPl: 1, det: 1, detnum: 1, an: 0.5, a: 0.5 };
+const KIND = { cop: '문장 구조', tense: '시간 표현', modal: '동사 형태', doS: '동사 형태', agr3: '형태', agrPl: '형태', det: '형태', detnum: '형태', an: '형태', a: '형태' };
+const ERRTXT = {
+  agr3: { name: '3인칭 단수 -s', tip: '한국어 동사는 주어에 따라 모양이 바뀌지 않아서 자주 놓치는 부분이에요.' },
+  agrPl: { name: '주어-동사 수 일치', tip: '-s는 he, she, it, 단수 명사가 주어일 때만 붙어요.' },
+  det: { name: '관사 누락', tip: '한국어에는 관사가 없어서 한국인 학습자가 가장 자주 빠뜨리는 요소예요.' },
+  detnum: { name: '한정사와 명사의 수', tip: 'a, one, this는 단수 명사와, many, these, two는 복수 명사와 함께 써요.' },
+  modal: { name: '조동사 뒤 동사원형', tip: 'can, will, should 뒤에는 -s나 -ed가 붙지 않아요.' },
+  doS: { name: 'does 뒤 동사원형', tip: 'does가 이미 3인칭 표시를 했으니 뒤의 동사는 원형이에요.' },
+  cop: { name: 'be동사 누락', tip: '한국어 형용사는 ‘행복하다’처럼 그 자체로 서술어가 되지만, 영어 형용사 앞에는 be동사가 필요해요.' },
+  tense: { name: '시제', tip: '지난 주말 이야기라서 동사를 과거형으로 써야 언제 일어난 일인지 분명해져요.' },
+  an: { name: 'a/an', tip: '다음 단어가 모음 소리로 시작하면 an을 써요.' },
+  a: { name: 'a/an', tip: '다음 단어가 자음 소리로 시작하면 a를 써요.' }
+};
+const startsVowel = w => /^[aeiou]/.test(w) && !/^(uni|use|one|eu)/.test(w) || /^hour/.test(w);
+const PREFIX = /^(last (weekend|week|night|year|month|saturday|sunday|summer)|yesterday|then|after that|after lunch|in the (morning|afternoon|evening)|on (saturday|sunday)|and then|so)\s*,?\s+/i;
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+function leafs(t, out) { if (t.word !== undefined) out.push(t); else t.kids.forEach(k => leafs(k, out)); return out; }
+
+function judgeSentence(raw, past) {
+  let rest = raw.trim(), prefix = '';
+  for (let m; (m = rest.match(PREFIX));) { prefix += m[0]; rest = rest.slice(m[0].length); }
+  const res = MP.parse(rest);
+  const toks = res.toks.map((t, i) => { const w = t.replace('_', ' '); return ((i === 0 && !prefix) || w === 'i' || /^(english|korean)$/.test(w) || (MP.lexicon[t] || []).includes('PropN')) ? cap(w) : w; });
+  const s = { raw, prefix: prefix ? cap(prefix.trim().replace(/,$/, '')) + (/,\s*$/.test(prefix) ? ',' : '') : '', toks, ok: !!res.tree, unknown: res.unknown, errs: [], fixed: '' };
+  if (!res.tree) return s;
+  const edits = [];
+  const add = (type, i, from, to, msg, edit) => { s.errs.push({ type, i, from, to, msg, w: WT[type], kind: KIND[type] }); if (edit) edits.push(edit); };
+  const subjOf = e => e.subj ? toks.slice(e.subj[0], e.subj[1]).join(' ') : '';
+  const pastBe = subj => (/^(i|he|she|it)$/i.test(subj) || !/s$/.test(subj) && !/^(we|you|they)$/i.test(subj) && !/ and /.test(subj)) ? 'was' : 'were';
+  let tensed = false;
+  for (const e of res.errors) {
+    if ((e.type === 'agr3' || e.type === 'agrPl') && !e.verb) {
+      const c = leafs(res.tree, []).find(l => /^Cop/.test(l.cat)); if (!c) continue;
+      const subj = subjOf(e), to = past ? pastBe(subj) : subj.toLowerCase() === 'i' ? 'am' : e.type === 'agr3' ? 'is' : 'are';
+      if (past) tensed = true;
+      add(e.type, c.i, c.word, to, past ? `주어(‘${subj}’)에 맞고 지난 일을 나타내는 be동사는 ‘${to}’예요.` : `주어(‘${subj}’)에 맞는 be동사는 ‘${to}’예요.`, { i: c.i, w: to });
+      continue;
+    }
+    if (e.type === 'agr3' || e.type === 'agrPl') {
+      const v = e.verb, base = MP.BASE[v.word] || v.word;
+      if (past && PASTOF[base]) { tensed = true; add('tense', v.i, v.word, PASTOF[base], `지난 일을 말하고 있어서 ‘${v.word}’를 과거형 ‘${PASTOF[base]}’로 써야 해요.`, { i: v.i, w: PASTOF[base] }); continue; }
+      const fix = e.type === 'agr3' ? MP.S3[base] : base;
+      add(e.type, v.i, v.word, fix, e.type === 'agr3' ? `주어(‘${subjOf(e)}’)가 3인칭 단수라서 동사에 -s가 붙어야 해요.` : `주어(‘${subjOf(e)}’)가 3인칭 단수가 아니라서 -s를 붙이지 않아요.`, { i: v.i, w: fix });
+    } else if (e.type === 'det') {
+      const n = e.noun, first = toks[e.np[0]], art = startsVowel(first) ? 'an' : 'a', from = toks.slice(e.np[0], e.np[1]).join(' ');
+      add('det', n.i, from, art + ' ' + from, `셀 수 있는 단수 명사(‘${n.word}’) 앞에는 a/an이나 the가 필요해요.`, { i: e.np[0], ins: art });
+    } else if (e.type === 'detnum') {
+      const n = e.noun, fix = n.cat === 'NPl' ? MP.SG[n.word] : MP.PL[n.word], from = toks.slice(e.np[0], e.np[1]).join(' ');
+      add('detnum', n.i, from, fix ? from.replace(new RegExp('\\b' + n.word + '\\b'), fix) : '', `‘${from}’: 한정사와 명사의 수가 맞지 않아요.`, fix ? { i: n.i, w: fix } : null);
+    } else if (e.type === 'modal' || e.type === 'doS') {
+      const v = e.verb, base = MP.BASE[v.word] || v.word;
+      add(e.type, v.i, `${e.aux} ${v.word}`, `${e.aux} ${base}`, `‘${e.aux}’ 뒤에는 동사원형이 와요.`, { i: v.i, w: base });
+    } else if (e.type === 'cop') {
+      const subj = subjOf(e), be = past ? pastBe(subj) : subj.toLowerCase() === 'i' ? 'am' : e.subjCat === 'NP3' ? 'is' : 'are';
+      add('cop', e.at, `${subj} ${toks[e.at]}`, `${subj} ${be} ${toks[e.at]}`, `형용사(‘${toks.slice(e.at).join(' ')}’)를 서술어로 쓰려면 앞에 be동사(${be})가 필요해요.`, { i: e.at, ins: be });
+    } else if (e.type === 'an' || e.type === 'a') {
+      add(e.type, e.i, `${toks[e.i]} ${toks[e.i + 1]}`, `${e.type} ${toks[e.i + 1]}`, e.type === 'an' ? `‘${toks[e.i + 1]}’처럼 모음 소리로 시작하는 단어 앞에는 an을 써요.` : `‘${toks[e.i + 1]}’처럼 자음 소리로 시작하는 단어 앞에는 a를 써요.`, { i: e.i, w: e.type });
+    }
+  }
+  // tense: the main verb of the sentence in a past-time task
+  if (past && !tensed && res.tree.cat === 'S') {
+    const vp = res.tree.kids[1], lv = leafs(vp, []);
+    const head = lv.find(l => /^(VBase|VS3|VPast|CopS|CopNS|CopAny|Modal|DoS|DoNS|DoAny)$/.test(l.cat));
+    if (head && (head.cat === 'VBase' || head.cat === 'VS3')) {
+      const base = MP.BASE[head.word] || head.word, to = PASTOF[base];
+      if (to) add('tense', head.i, head.word, to, `지난 일을 말하고 있어서 ‘${head.word}’를 과거형 ‘${to}’로 써야 해요.`, { i: head.i, w: to });
+    } else if (head && (head.cat === 'CopS' || head.cat === 'CopNS')) {
+      const to = head.word === 'are' ? 'were' : 'was';
+      add('tense', head.i, head.word, to, `지난 일을 말하고 있어서 ‘${head.word}’를 ‘${to}’로 써야 해요.`, { i: head.i, w: to });
+    }
+  }
+  if (edits.length) {
+    const out = toks.slice();
+    edits.sort((a, b) => b.i - a.i).forEach(ed => { if (ed.ins) out.splice(ed.i, 0, ed.ins); else out[ed.i] = ed.w; });
+    if (!s.prefix) { out[0] = cap(out[0]); if (out[1] && out[1] === toks[0] && toks[0] !== 'I' && !(MP.lexicon[res.toks[0]] || []).includes('PropN')) out[1] = out[1].toLowerCase(); }
+    s.fixed = (s.prefix ? s.prefix + ' ' : '') + out.join(' ') + '.';
+  }
+  return s;
+}
+function judge(text, past) {
+  const sents = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(x => /[a-z]/i.test(x)).map(x => judgeSentence(x, past));
+  const scored = sents.filter(s => s.ok), W = scored.reduce((a, s) => a + s.errs.reduce((b, e) => b + e.w, 0), 0);
+  const score = scored.length ? Math.round(10 * 5 * Math.max(0, 1 - W / (4 * scored.length))) / 10 : null;
+  return { sents, scored: scored.length, unsure: sents.length - scored.length, nErr: scored.reduce((a, s) => a + s.errs.length, 0), W, score };
+}
+
+const ESSAY = 'Last weekend I go to the library with my friend. I bought book about robots. My friend very happy. Then we eat lunch at a small store. After that, we watched a movie and it make me think about robots.';
+let wres = null, wlog = [], wAttempt = 0;
+function sentHTML(s, marks) {
+  const body = s.toks.map((t, i) => marks && marks.has(i) ? `<mark>${esc(t)}</mark>` : esc(t)).join(' ');
+  return (s.prefix ? esc(s.prefix) + ' ' : '') + body + (/[.!?]$/.test(s.raw) ? s.raw.slice(-1) : '');
+}
+function renderW() {
+  const r = wres; if (!r) return;
+  const n = r.sents.length;
+  // A
+  $('wScore').textContent = r.score === null ? '–' : r.score.toFixed(1);
+  $('wA').textContent = r.score === null ? '채점할 수 있는 문장이 없어요.' : '';
+  // B: everything the machine found
+  const all = []; let k = 0;
+  $('wB').innerHTML = `<p class="essay">${r.sents.map(s => s.ok ? sentHTML(s, new Set(s.errs.map(e => e.i))) : `<span class="unsure">${esc(s.raw)}</span>`).join(' ')}</p>` +
+    `<ol class="elist">${r.sents.flatMap(s => s.ok ? s.errs.map(e => `<li><span class="from">${esc(e.from)}</span> → <b>${esc(e.to)}</b> <small>${esc(ERRTXT[e.type].name)} · 가중치 ${e.w}</small></li>`) : [`<li><small>분석 실패: “${esc(s.raw)}”</small></li>`]).join('')}</ol>`;
+  // C: most important first + machine confidence
+  const errs = r.sents.flatMap((s, si) => s.ok ? s.errs.map(e => ({ ...e, s, si })) : []).sort((a, b) => b.w - a.w || a.si - b.si);
+  const top = errs.slice(0, 2), later = errs.slice(2);
+  const card = e => `<div class="card"><span class="pill">${esc(e.kind)}</span> <b>${esc(ERRTXT[e.type].name)}</b><p class="essay" style="margin:6px 0">${sentHTML(e.s, new Set([e.i]))}</p>${esc(e.msg)}<br><span class="from">${esc(e.from)}</span> → <span class="to">${esc(e.to)}</span><small>${esc(ERRTXT[e.type].tip)}</small></div>`;
+  let c = '';
+  if (!errs.length && r.scored) c += `<div class="card" style="color:var(--mac)">고칠 문법 오류를 찾지 못했어요.</div>`;
+  if (top.length) c += `<p class="lead">먼저 이것부터 고쳐 보세요 (${top.length}개)</p>` + top.map(card).join('');
+  if (later.length) c += `<details><summary>나머지 ${later.length}개는 다음에</summary>${later.map(card).join('')}</details>`;
+  const uns = r.sents.filter(s => !s.ok);
+  if (uns.length) c += `<div class="card warn"><b>기계가 확신하지 못한 문장 ${uns.length}개</b>${uns.map(s => `<p class="essay" style="margin:6px 0"><span class="unsure">${esc(s.raw)}</span></p>`).join('')}이 문장은 분석하지 못해서 점수에서 뺐어요. 틀린 곳이 없다는 뜻이 아니니, 선생님께 확인받으세요.${uns.some(s => s.unknown.length) ? `<small>사전에 없는 단어: ${esc([...new Set(uns.flatMap(s => s.unknown))].join(', '))}</small>` : ''}</div>`;
+  $('wC').innerHTML = c;
+  $('wConf').textContent = n ? `${n}문장 중 ${r.scored}문장 채점${r.unsure ? ` · ${r.unsure}문장은 사람 확인 필요` : ''}` : '';
+  $('wstat').textContent = n ? `${n}문장 · 찾은 오류 ${r.nErr}개 · 가중 합계 ${r.W}` : '글을 입력하고 채점하세요.';
+}
+function applyWView() { const v = $('wview').value; ['A', 'B', 'C'].forEach(x => $('wp' + x).classList.toggle('off', v !== 'all' && v !== x)); }
+$('wview').addEventListener('change', applyWView);
+function gradeW(log) {
+  wres = judge($('wIn').value, true); renderW();
+  if (log && wres.sents.length) {
+    wAttempt++;
+    wlog.push({ pid: $('wpid').value.trim() || 'P01', view: $('wview').value, attempt: wAttempt, score: wres.score, nErr: wres.nErr, unsure: wres.unsure });
+    renderWLog();
+  }
+}
+function renderWLog() {
+  $('nwlog').textContent = wlog.length;
+  $('wlog').innerHTML = wlog.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.pid)}</td><td>${r.view}</td><td class="n">${r.attempt}</td><td class="n">${r.score === null ? '' : r.score.toFixed(1)}</td><td class="n">${r.nErr}</td><td class="n">${r.unsure}</td></tr>`).join('');
+}
+$('wGo').addEventListener('click', () => gradeW(true));
+$('wDemo').addEventListener('click', () => { $('wIn').value = ESSAY; wAttempt = 0; gradeW(false); });
+$('copyW').addEventListener('click', () => {
+  const h = 'row,participant,condition,attempt,score,errors,unsure';
+  copyText([h].concat(wlog.map((r, i) => [i + 1, r.pid, r.view, r.attempt, r.score === null ? '' : r.score, r.nErr, r.unsure].join(','))).join('\n'), $('copyWs'));
+});
+$('wIn').value = ESSAY; gradeW(false); applyWView();
+$('wnote').textContent = `문법 규칙 ${MP.rules.length}개, 어휘 ${Object.keys(MP.lexicon).length}개의 작은 시연용 채점기입니다. 실제 자동 채점 시스템은 훨씬 많은 오류 유형과 통계 모델을 씁니다. 지난 주말 이야기를 쓰는 과제라 현재형 동사는 시제 오류로 봅니다.`;
+
+/* ---------------- 3. Robot tone lab ---------------- */
+const STRATS = [
+  { v: 'direct', ko: '직접 (그대로 말하기)' },
+  { v: 'positive', ko: '적극적 공손 (친근함)' },
+  { v: 'negative', ko: '소극적 공손 (사과·완곡)' },
+  { v: 'indirect', ko: '암시 (돌려 말하기)' }
+];
+const USER = { refuse: { ko: '사용자: “창문 좀 열어 줄래?” (밖에는 비가 옵니다)', en: 'User: “Can you open the window?” (It is raining outside.)' }, clarify: { ko: '사용자: “그거 좀 가져다줘.” (탁자 위에 컵과 책이 있습니다)', en: 'User: “Bring me that.” (A cup and a book are on the table.)' }, interrupt: { ko: '사용자가 방금 불에서 내린 팬을 잡으려 합니다.', en: 'The user reaches for a pan that just came off the stove.' } };
+const T = {
+  refuse: {
+    direct: { en: 'No. It is raining.', pol: '안 됩니다. 비가 오고 있습니다.', cas: '안 돼. 비 와.' },
+    positive: { en: "I'd love to help, but it's raining. Let's keep you dry!", pol: '도와드리고 싶은데 지금 비가 와요. 젖으시면 안 되잖아요!', cas: '도와주고 싶은데 지금 비 와. 젖으면 안 되잖아!' },
+    negative: { en: "I'm sorry, but I'm afraid I can't open it right now because it's raining.", pol: '죄송하지만, 지금은 비가 와서 열어 드리기 어려울 것 같아요.', cas: '미안, 지금은 비 와서 열기 좀 어려울 것 같아.' },
+    indirect: { en: "It looks like it's raining quite hard outside.", pol: '밖에 비가 꽤 많이 오네요.', cas: '밖에 비 꽤 많이 온다.' }
+  },
+  clarify: {
+    direct: { en: 'Specify the object.', pol: '물건을 지정해 주십시오.', cas: '뭘 말하는 건지 말해.' },
+    positive: { en: 'Sure, happy to! Do you mean the cup or the book?', pol: '그럼요! 컵이랑 책 중에 어떤 걸 말씀하시는 거예요?', cas: '좋아! 컵이랑 책 중에 뭐?' },
+    negative: { en: "Sorry, I'm not sure which one you mean. Could you point to it?", pol: '죄송해요, 어떤 걸 말씀하시는지 잘 모르겠어요. 가리켜 주실 수 있을까요?', cas: '미안, 어떤 건지 잘 모르겠어. 가리켜 줄래?' },
+    indirect: { en: 'There are a cup and a book on the table.', pol: '탁자 위에 컵이랑 책이 있네요.', cas: '탁자에 컵이랑 책 있네.' }
+  },
+  interrupt: {
+    direct: { en: 'Stop. The pan is hot.', pol: '멈추세요. 팬이 뜨겁습니다.', cas: '멈춰. 팬 뜨거워.' },
+    positive: { en: "Careful! That pan is still hot. Let me hand you a mitt.", pol: '조심하세요! 팬이 아직 뜨거워요. 장갑 드릴게요.', cas: '조심해! 팬 아직 뜨거워. 장갑 줄게.' },
+    negative: { en: 'Sorry to interrupt, but the pan might still be hot.', pol: '말씀 중에 죄송한데요, 팬이 아직 뜨거울 수 있어요.', cas: '끼어들어서 미안한데, 팬 아직 뜨거울 수도 있어.' },
+    indirect: { en: 'That pan was on the stove a minute ago.', pol: '그 팬, 방금까지 불 위에 있었어요.', cas: '그 팬 방금까지 불 위에 있었어.' }
+  }
+};
+const DM = { refuse: { en: 'Well, ', pol: '음, ', cas: '음, ' }, clarify: { en: 'Hmm, ', pol: '어… ', cas: '어… ' }, interrupt: { en: 'Oh, ', pol: '아, 저기요, ', cas: '아, 잠깐, ' } };
+const st = { lang: 'ko', reg: 'pol', a: 0, w: 0 };
+let rlog = [
+  { scn: 'refuse', lang: 'ko', strat: 'direct', dm: 0, gz: 'user', a: 2, w: 1, demo: 1 },
+  { scn: 'refuse', lang: 'ko', strat: 'negative', dm: 1, gz: 'user', a: 5, w: 4, demo: 1 },
+  { scn: 'refuse', lang: 'ko', strat: 'positive', dm: 0, gz: 'tilt', a: 4, w: 5, demo: 1 },
+  { scn: 'refuse', lang: 'ko', strat: 'indirect', dm: 0, gz: 'away', a: 2, w: 3, demo: 1 },
+  { scn: 'interrupt', lang: 'ko', strat: 'direct', dm: 1, gz: 'user', a: 5, w: 2, demo: 1 }
+];
+$('strat').innerHTML = STRATS.map((s, i) => `<label><input type="radio" name="strat" value="${s.v}" ${i === 2 ? 'checked' : ''}>${s.ko}</label>`).join('');
+const radio = n => document.querySelector(`input[name="${n}"]:checked`).value;
+function segInit(id, key) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); robot(); });
+}
+segInit('langSeg', 'lang'); segInit('regSeg', 'reg');
+function rateSeg(id, key) {
+  $(id).innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n}점">${n}</button>`).join('');
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = +b.dataset.n; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); });
+}
+rateSeg('rA', 'a'); rateSeg('rW', 'w');
+function utter() {
+  const scn = $('scn').value, s = radio('strat'), dm = radio('dm') === '1', k = st.lang === 'en' ? 'en' : st.reg;
+  let t = T[scn][s][k];
+  if (dm) t = DM[scn][k] + (k === 'en' && !/^I\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  return t;
+}
+function face() {
+  const gz = radio('gz'), ex = gz === 'away' ? 0 : 0, ey = gz === 'away' ? 10 : 0, tilt = gz === 'tilt' ? -9 : 0;
+  const s = radio('strat'), brow = s === 'negative' ? -6 : 0, lift = s === 'positive' ? 5 : 0, smile = s === 'positive' ? 12 : s === 'direct' ? 0 : 5;
+  const ink = css('--ink'), mac = css('--mac');
+  return `<g transform="rotate(${tilt} 160 120)">
+   <rect x="150" y="18" width="20" height="22" rx="4" fill="${css('--mute')}"/><circle cx="160" cy="14" r="7" fill="${css('--per')}"/>
+   <rect x="64" y="38" width="192" height="150" rx="40" fill="${css('--bg')}" stroke="${ink}" stroke-width="4"/>
+   <rect x="84" y="58" width="152" height="110" rx="26" fill="${ink}"/>
+   <path d="M108 ${92 - brow - lift} L 140 ${92 + brow - lift}" stroke="${mac}" stroke-width="5" stroke-linecap="round"/>
+   <path d="M180 ${92 + brow - lift} L 212 ${92 - brow - lift}" stroke="${mac}" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="${124 + ex}" cy="${112 + ey}" rx="12" ry="${gz === 'away' ? 6 : 13}" fill="${mac}"/>
+   <ellipse cx="${196 + ex}" cy="${112 + ey}" rx="12" ry="${gz === 'away' ? 6 : 13}" fill="${mac}"/>
+   <path d="M136 146 Q 160 ${146 + smile} 184 146" fill="none" stroke="${mac}" stroke-width="5" stroke-linecap="round"/>
+  </g><rect x="120" y="190" width="80" height="20" rx="8" fill="${css('--mute')}"/>`;
+}
+function robot() {
+  $('regL').style.display = st.lang === 'ko' ? '' : 'none';
+  $('uSay').textContent = USER[$('scn').value][st.lang === 'en' ? 'en' : 'ko'];
+  $('rSay').textContent = utter();
+  $('face').innerHTML = face();
+}
+['scn'].forEach(id => $(id).addEventListener('change', robot));
+document.querySelectorAll('input[name=strat],input[name=dm],input[name=gz]').forEach(i => i.addEventListener('change', robot));
+$('speak').addEventListener('click', () => {
+  try {
+    const u = new SpeechSynthesisUtterance(utter());
+    u.lang = st.lang === 'en' ? 'en-US' : 'ko-KR'; u.rate = 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); $('sstat').textContent = '';
+  } catch (e) { $('sstat').textContent = '이 화면에서는 음성 합성을 쓸 수 없어요. 말풍선을 소리 내어 읽어 주세요.'; }
+});
+const SN = Object.fromEntries(STRATS.map(s => [s.v, s.ko.split(' (')[0]]));
+const SCN = { refuse: '거절', clarify: '되묻기', interrupt: '끼어들기' }, GZ = { user: '응시', away: '시선 내림', tilt: '고개 기울임' };
+function renderR() {
+  $('rlog').innerHTML = rlog.map((r, i) => `<tr><td class="n">${i + 1}${r.demo ? ' 시연' : ''}</td><td>${SCN[r.scn]}</td><td>${r.lang}</td><td>${SN[r.strat]}</td><td>${r.dm ? '있음' : '없음'}</td><td>${GZ[r.gz]}</td><td class="n">${r.a}</td><td class="n">${r.w}</td></tr>`).join('');
+  $('nR').textContent = `· 평가 ${rlog.length}건`;
+  $('bars').innerHTML = STRATS.map(s => {
+    const rs = rlog.filter(r => r.strat === s.v), m = rs.length ? rs.reduce((p, r) => p + r.a, 0) / rs.length : 0;
+    return `<div class="bar"><span>${SN[s.v]}</span><span class="t"><i style="width:${m / 5 * 100}%"></i></span><span class="v">${rs.length ? m.toFixed(1) : '–'}</span></div>`;
+  }).join('');
+}
+$('saveR').addEventListener('click', () => {
+  if (!st.a || !st.w) { $('sstat').textContent = '적절함과 따뜻함을 모두 골라 주세요.'; return; }
+  rlog.push({ scn: $('scn').value, lang: st.lang === 'en' ? 'en' : 'ko-' + st.reg, strat: radio('strat'), dm: radio('dm') === '1' ? 1 : 0, gz: radio('gz'), a: st.a, w: st.w, demo: 0 });
+  st.a = st.w = 0; ['rA', 'rW'].forEach(id => [...$(id).children].forEach(x => x.setAttribute('aria-pressed', 'false')));
+  $('sstat').textContent = '기록했어요.'; renderR();
+});
+$('copyR').addEventListener('click', () => {
+  const h = 'trial,demo,scenario,language,strategy,discourse_marker,gaze,appropriateness,warmth';
+  copyText([h].concat(rlog.map((r, i) => [i + 1, r.demo, r.scn, r.lang, r.strat, r.dm, r.gz, r.a, r.w].join(','))).join('\n'), $('copyRs'));
+});
+robot(); renderR();
+
+// theme changes: redraw SVGs that use computed colours
+const themeMO = new MutationObserver(() => { drawChart(); drawTongue(last && last.j); renderW(); robot(); });
+themeMO.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+
+</script>
+</body>
+</html>
